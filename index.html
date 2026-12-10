@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study Extraction · Extraction workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#studies"><span class="monogram">S</span><span><strong>Study Extraction</strong><small>systematic reviews</small></span></a>
+  <nav aria-label="Main navigation">
+    <button data-view="studies" class="nav-item active"><span data-icon="file"></span>Included studies</button>
+    <button data-view="overview" class="nav-item"><span data-icon="home"></span>Extraction progress</button>
+    <details class="nav-more"><summary>More</summary>
+      <button data-view="history" class="nav-item"><span data-icon="clock"></span>Run history</button>
+      <button data-view="workspace" class="nav-item"><span data-icon="folder"></span>Workspace</button>
+    </details>
+  </nav>
+</aside>
+<main>
+  <div class="topline"><div class="connection" id="connection"><span class="status-dot"></span><span>Connecting…</span></div></div>
+  <header class="page-header"><div><h1 id="page-title">Included studies</h1></div><div class="header-actions"><a class="button secondary" id="download-extraction" href="/api/export?type=extraction"><span data-icon="download"></span>Download CSV</a><button class="button secondary" id="refresh"><span data-icon="refresh"></span>Refresh</button><button class="button primary" id="start" disabled><span data-icon="play"></span>Start batch</button><button class="button secondary" id="pause" hidden><span data-icon="pause"></span>Pause after study</button></div></header>
+  <div id="notice" class="notice" hidden role="status"></div>
+  <div id="error" class="notice error" hidden role="alert"></div>
+  <section id="overview-view" class="view" hidden>
+
+    <section class="panel progress-panel" aria-labelledby="batch-heading"><div class="section-heading"><h2 id="batch-heading">Extraction progress</h2><span class="badge" id="batch-status">Ready</span></div><div class="progress-row"><progress id="batch-progress" value="0" max="100" aria-label="Extraction progress"></progress><span id="batch-percent">0%</span></div><h3 id="current-study">No active batch</h3><p class="muted" id="current-stage">Choose a batch size to begin.</p><p class="field-hint" id="checkpoint-study"></p></section>
+    <section class="panel activity-panel" aria-labelledby="steps-heading"><div class="section-heading"><h2 id="steps-heading">Extraction steps</h2><span class="live-label" id="activity-label">READY</span></div><h3 id="activity-study"></h3><ol class="activity" id="activity"></ol><p class="field-hint" id="activity-note"></p></section>
+  </section>
+  <section id="studies-view" class="view"><div class="table-toolbar"><label class="search"><span data-icon="search"></span><input type="search" id="study-search" placeholder="Search study, author or Covidence ID" aria-label="Search studies"></label><select id="study-filter" aria-label="Filter by status"><option value="all">All studies</option></select><span id="study-total" class="muted"></span></div><div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th scope="col">Select</th><th>ID</th><th>Study</th><th>Status</th><th>Paper</th></tr></thead><tbody id="study-list"></tbody></table></div></div></section>
+  <section id="history-view" class="view" hidden><div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Run</th><th>Started</th><th>Model</th><th>Processed</th><th>Status</th></tr></thead><tbody id="run-list"></tbody></table></div></div></section>
+  <section id="workspace-view" class="view" hidden><div class="panel workspace-panel"><dl class="workspace-locations"><div class="workspace-location"><div><dt>Review codebook (codebook.json)</dt><dd id="workspace-rules"></dd></div></div><div class="workspace-location"><div><dt>PDF folder</dt><dd id="workspace-pdf"></dd></div></div><div class="workspace-location"><div><dt>Dashboard output sheet</dt><dd id="workspace-sheet"></dd></div></div></dl><section class="reset-section"><h2>Start over</h2><p>Create a dated folder for a fresh extraction of the current study list. Your previous results stay in their original folder.</p><button type="button" class="button secondary" id="reset-open">Start over…</button><p class="field-hint" id="reset-availability"></p></section></div></section>
+</main>
+<dialog id="batch-dialog"><form id="batch-form"><div class="dialog-heading"><h2>Start an extraction batch</h2><button type="button" class="icon-button" data-close="batch-dialog" aria-label="Close">×</button></div><p class="muted" id="batch-scope"></p><label>Studies in this batch<input id="batch-limit" name="limit" type="number" min="1" max="1000000" value="10" required></label><label>API model<input id="batch-model" name="model" type="text" value="gpt-4.1" maxlength="80" required spellcheck="false"></label><p class="field-hint" id="access-note"></p><p class="field-hint" id="resume-note" hidden></p><p class="preference-status" id="preference-status" role="status" aria-live="polite">Your selections are saved automatically.</p><p class="callout">This starts paid API requests. Supported results are saved to the dashboard’s extraction sheet. Unresolved fields remain blank with an explanation.</p><div id="batch-error" class="notice error" hidden role="alert"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close="batch-dialog">Cancel</button><button type="submit" class="button primary" id="batch-submit">Start extraction</button></div></form></dialog>
+<dialog id="reset-dialog"><form id="reset-form"><div class="dialog-heading"><h2>Start a new extraction?</h2><button type="button" class="icon-button" data-close="reset-dialog" aria-label="Close">×</button></div><p id="reset-counts"></p><p id="reset-error" class="notice error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" data-close="reset-dialog">Cancel</button><button type="submit" id="reset-submit" class="button primary" disabled>Create folder</button></div></form></dialog>
+<dialog id="study-dialog" class="study-dialog"><div class="dialog-heading"><h2 id="detail-title">Study details</h2><button type="button" class="icon-button" data-close="study-dialog" aria-label="Close study details">×</button></div><div id="detail-content"></div></dialog>
+<div id="toast" class="toast" hidden role="status"></div>
+<script src="/app.js" defer></script>
+</body></html>

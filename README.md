@@ -24,13 +24,13 @@ Both extractors found the 86 cases. Agent A used the number invited as the denom
 
 1. Open **Included studies** and check the papers you want to extract. Your selection carries across searches and filters.
 2. Click **Start batch**. If two studies are checked, **Studies in this batch** is fixed at two, and only those two studies run. If nothing is checked, choose a batch size. The dashboard takes queued re-extractions first, then waiting studies in Covidence ID order.
-3. Choose the API model and key, then click **Start extraction**. This sends the selected papers to the OpenAI API and starts paid requests. A fresh extraction normally uses three requests per paper.
+3. For a live review, choose the API model and click **Start extraction**. The public version reads your own key from the local environment. It sends the selected papers to the OpenAI API and starts paid requests. The offline demo uses simulated responses. A fresh extraction normally uses three requests per paper.
 4. Open **Extraction progress** to follow the current paper. A green check beside **Saving to CSV** means saving finished. Use **Pause after study** to pause between papers. **Resume batch** continues the same selection with the original model.
 
 <details>
 <summary>See the batch dialog and extraction progress</summary>
 
-![The batch dialog shows two selected studies and the model and key controls.](docs/figures/selected-batch.png)
+![The batch dialog shows two selected studies. The public release uses an environment variable for live API access.](docs/figures/selected-batch.png)
 
 ![Extraction progress shows three studies extracted and a green check beside Saving to CSV for the last study.](docs/figures/extraction-progress.png)
 
@@ -48,27 +48,53 @@ Open **Verification results** to see the value Agent C accepted, the supporting 
 
 Use the **Needs review** filter to find papers that need attention. To request a fresh reading, check the study and start a batch, or open the study and choose **Redo extraction** to queue it. **Download CSV** exports the current sheet. **More → Workspace → Start over** creates a dated output folder for a new session and keeps the previous sheet and reports.
 
-## Set up on Windows
+## Try the offline demo
 
-From the repository folder, run the following commands with Python 3.11 or newer.
+With Python 3.11 or newer, run this from the repository folder, or double-click **Start Dashboard.cmd** on Windows.
+
+```shell
+python dashboard.py --demo
+```
+
+Open the localhost address printed in the terminal. The demo generates fictional PDFs and a sample worklist under `~/.systematic-review-dashboard/offline-demo/`. You can select studies, run batches, compare reports, open the PDFs, export results and start a dated session without a key or network connection. The screenshots illustrate the fuller example codebook. The runnable demo focuses on the case definition, denominator and case count.
+
+## Use your own review
+
+Create a separate workspace folder with these inputs:
+
+| File | Contents |
+| --- | --- |
+| `codebook.json` | A JSON object containing your review instructions and a mapping from field names to coding instructions. |
+| `studies.csv` | One row per study, with the headers `Covidence #,Study,Title,PDF`. Use a unique numeric ID, short citation, title and PDF filename. Additional columns matching your codebook can supply existing values to preserve during verification. |
+| `pdfs/` | The full-text PDFs named in the CSV. |
+
+For example, an intervention review might begin with this codebook:
+
+```json
+{
+  "instructions": "Use the primary comparison at the prespecified follow-up.",
+  "fields": {
+    "Comparison group": "Describe the comparison condition.",
+    "Follow-up": "Record the follow-up time for the primary outcome.",
+    "Outcome measure": "Record the instrument used for the primary outcome."
+  }
+}
+```
+
+Install the optional live-extraction dependency in a virtual environment. Set `OPENAI_API_KEY` in your local environment using your own credential. Keep the workspace and credential outside the Git repository.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r config/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe dashboard.py --workspace "C:\Reviews\MyReview"
 ```
 
-Before the first launch, prepare the review inputs.
+The dashboard listens on `127.0.0.1`. The three agent calls use the model chosen in the batch dialog. Each session keeps its original codebook, worklist, reports, and extraction CSV under `outputs/<date>/` in the workspace. Edit your input files and use **More → Workspace → Start over** to apply the changes in a new session. The first session preserves supplied extraction values; starting over clears the extraction fields in the new session. **Download CSV** exports one row per study. The session data is authoritative; use exported copies for external editing.
 
-| Input | What to prepare |
-| --- | --- |
-| Coding instructions | Place `AGENTS.md` and `PROJECT_OVERVIEW.md` in the project folder. Use the first for field definitions and coding decisions and the second for the review question and eligibility criteria. Each batch saves the instructions it starts with. |
-| Study list | Save the starting sheet as `data/imported/DataExtractionSheet.csv`. Keep the configured extraction headers. Each study needs a Covidence ID in `Covidence #`, a short citation in `Study`, and the article title in `Title`. |
-| Full texts | Place PDFs in `included study PDF/`. For automatic matching, use the article title as the PDF filename. Check the PDF link in **Included studies** before extraction. |
+## Run the checks
 
-Double-click **Start Dashboard.cmd** to open the dashboard in your browser. Under **More → Workspace**, you can check the project rules, PDF folder, and active output sheet. To run a paid batch, select a local API key text file in the batch dialog or set `OPENAI_API_KEY` before launching.
+```shell
+python -B -m unittest -v test_dashboard
+```
 
-## Adapt the dashboard to your review
-
-Start with the information your review needs and define each field in the codebook. For example, an intervention review might record the comparison group, the outcome measure, and the follow-up time. Specify how to choose among multiple measures or time points when a paper reports more than one.
-
-When you change the fields, update the Python field definitions, agent prompts, validation rules, and CSV headers to match. The relevant code is in `app/config.py`, `app/extraction/`, and `app/schema.py`.
+The tests run in temporary workspaces using simulated responses. They do not read a local API key or send papers to an external service.

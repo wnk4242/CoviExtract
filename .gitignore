@@ -1,0 +1,27 @@
+# Local-only inputs, extraction sessions and credentials
+.env
+.env.*
+*.env
+*.pem
+*.key
+*APIkey*.txt
+*api_key*.txt
+*api-key*.txt
+credentials/
+secrets/
+workspace/
+workspaces/
+outputs/
+data/
+pdfs/
+logs/
+codebook.json
+studies.csv
+*.pdf
+*.sqlite*
+*.db
+.dashboard.lock
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
